@@ -95,8 +95,11 @@ public class MyFrame extends JFrame implements ActionListener{
         }
         else if(e.getSource() == reset){
             student.reset();
+            student = null;
             name.setEditable(true);
+            name.setText("");
             id.setEditable(true);
+            id.setText("");
             submit.setEnabled(true);
             signIn.setBackground(Color.lightGray);
             reset.setEnabled(false);
