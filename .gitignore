@@ -1,0 +1,12 @@
+# Compiled output
+bin/
+out/
+*.class
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+
+# Secrets and logs
+.env
+*.log
