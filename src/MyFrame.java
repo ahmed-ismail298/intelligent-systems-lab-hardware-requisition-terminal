@@ -1,11 +1,11 @@
 import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
-
 import javax.swing.*;
 
 public class MyFrame extends JFrame implements ActionListener{
 
+    Student student;
     ArrayList<Image> icons = new ArrayList<>();
     ImageIcon gear ;
     JPanel signIn;
@@ -15,6 +15,7 @@ public class MyFrame extends JFrame implements ActionListener{
     JTextField id;
     JButton submit;
     JLabel error;
+    JButton reset;
 
     MyFrame(){
 
@@ -31,8 +32,9 @@ public class MyFrame extends JFrame implements ActionListener{
         this.setIconImages(icons);
         
         signIn = new JPanel();
-        signIn.setBounds(5, 5, 350, 200);
-        signIn.setLayout(new GridLayout(5,1));
+        signIn.setBounds(5, 5, 350, 240);
+        signIn.setBackground(Color.lightGray);
+        signIn.setLayout(new GridLayout(6,1));
 
         nameLabel = new JLabel("Enter Your Full name");
         nameLabel.setFont(new Font("Arial", Font.BOLD, 20));
@@ -49,18 +51,25 @@ public class MyFrame extends JFrame implements ActionListener{
         submit.setFocusable(false);
         submit.addActionListener(this);
 
+        reset = new JButton("reset");
+        reset.setFocusable(false);
+        reset.addActionListener(this);
+        reset.setEnabled(false);
+        
         signIn.add(nameLabel);
         signIn.add(name);
         signIn.add(idLabel);
         signIn.add(id);
         signIn.add(submit);
-
+        signIn.add(reset);
+        
         error = new JLabel("Make sure To enter Your full name and a 7-digit id");
         error.setBounds(360, 0, 650, 200);
         error.setVerticalTextPosition(JLabel.TOP);
         error.setVisible(false);
         error.setFont(new Font("Arial", Font.BOLD, 25));
         error.setForeground(Color.red);
+        
 
         this.add(signIn);
         this.add(error);
@@ -72,15 +81,25 @@ public class MyFrame extends JFrame implements ActionListener{
     public void actionPerformed(ActionEvent e) {
         if(e.getSource() == submit){
             try{
-                new Student(name.getText(), Integer.parseInt(id.getText()));
+                student = new Student(name.getText(), Integer.parseInt(id.getText()));
                 name.setEditable(false);
                 id.setEditable(false);
                 submit.setEnabled(false);
+                reset.setEnabled(true);
+                signIn.setBackground(Color.green);
                 error.setVisible(false);
             }
             catch(IllegalArgumentException s){
                 error.setVisible(true);
             }
+        }
+        else if(e.getSource() == reset){
+            student.reset();
+            name.setEditable(true);
+            id.setEditable(true);
+            submit.setEnabled(true);
+            signIn.setBackground(Color.lightGray);
+            reset.setEnabled(false);
         }
     }
     
