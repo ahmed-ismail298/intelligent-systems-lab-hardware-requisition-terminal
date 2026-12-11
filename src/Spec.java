@@ -1,0 +1,30 @@
+public abstract class Spec {
+    String name;
+    double price;
+
+    Spec(String name, double price){
+        setName(name);
+        setPrice(price);
+    }
+
+    void setName(String name){
+        this.name = name;
+    }
+
+    void setPrice(double price){
+        this.price = price; 
+    }
+
+    String getName(){
+        return this.name;
+    }
+
+    double getPrice(){
+        return this.price;
+    }
+
+    @Override
+    public String toString(){
+        return this.getName() + " $" + getPrice();
+    }
+}

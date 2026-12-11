@@ -4,6 +4,7 @@ public class Student {
     private static ArrayList<Integer> ids = new ArrayList<>();
     private String name;
     private int id;
+    private Order order;
 
     Student(String name, int id){
         setName(name);
@@ -32,6 +33,10 @@ public class Student {
         }
     }
 
+    void setOrder(Base base, ArrayList<AddOn> addOns, Pickup pickup){
+        this.order = new Order(base, addOns, pickup);
+    }
+
     String getName(){
         return this.name;
     }
@@ -40,6 +45,9 @@ public class Student {
         return this.id;
     }
 
+    Order getOrder(){
+        return this.order;
+    }
     void reset(){
         ids.remove(Integer.valueOf(this.id));
         this.id = 0;
