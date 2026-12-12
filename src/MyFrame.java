@@ -295,32 +295,35 @@ public class MyFrame extends JFrame implements ActionListener{
             }
         }
         else if(e.getSource() == reset){
-            student.reset();
-            student = null;
-            name.setEditable(true);
-            name.setText("");
-            id.setEditable(true);
-            id.setText("");
-            submit.setEnabled(true);
-            signIn.setBackground(Color.lightGray);
-            reset.setEnabled(false);
-            choiceBase.clearSelection();
-            choiceLiDAR.setSelected(false);
-            choiceOLED.setSelected(false);
-            choiceIMU.setSelected(false);
-            choicePickup.setSelectedIndex(0);
-            setPanelDisabled(choiceRadio);
-            setPanelDisabled(choiceBox);
-            setPanelDisabled(choiceCombo);
-            setPanelDisabled(totalPanel);
-            studentBase = null;
-            studentAddOn.clear();
-            studentPickup = pickups[0];
-            previousBase = null;
-            previousCombo = null;
-            total = 0.0;
-            updateTotalText();
-            receipt.setVisible(false);
+            int answer1 = JOptionPane.showConfirmDialog(null, "Are you sure you want to delete your profile?", "Confirmation",JOptionPane.YES_NO_OPTION);
+            if(answer1 == 0){
+                student.reset();
+                student = null;
+                name.setEditable(true);
+                name.setText("");
+                id.setEditable(true);
+                id.setText("");
+                submit.setEnabled(true);
+                signIn.setBackground(Color.lightGray);
+                reset.setEnabled(false);
+                choiceBase.clearSelection();
+                choiceLiDAR.setSelected(false);
+                choiceOLED.setSelected(false);
+                choiceIMU.setSelected(false);
+                choicePickup.setSelectedIndex(0);
+                setPanelDisabled(choiceRadio);
+                setPanelDisabled(choiceBox);
+                setPanelDisabled(choiceCombo);
+                setPanelDisabled(totalPanel);
+                studentBase = null;
+                studentAddOn.clear();
+                studentPickup = pickups[0];
+                previousBase = null;
+                previousCombo = null;
+                total = 0.0;
+                updateTotalText();
+                receipt.setVisible(false);
+            }
         }
 
         if(e.getSource() == choiceESP32){
@@ -423,8 +426,8 @@ public class MyFrame extends JFrame implements ActionListener{
             }
         }
         else if(e.getSource() == delete){
-            int answer = JOptionPane.showConfirmDialog(null, "Are you sure you want to delete your purchase form?", "Confirmation",JOptionPane.YES_NO_OPTION);
-            if(answer == 0){
+            int answer2 = JOptionPane.showConfirmDialog(null, "Are you sure you want to delete your purchase form?", "Confirmation",JOptionPane.YES_NO_OPTION);
+            if(answer2 == 0){
                 studentBase = null;
                 studentAddOn.clear();
                 studentPickup = pickups[0];
