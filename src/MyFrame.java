@@ -13,12 +13,14 @@ public class MyFrame extends JFrame implements ActionListener{
     private AddOn LiDAR =  new AddOn("LiDAR Sensor", 45);
     private AddOn OLED =  new AddOn("OLED Display Pack", 12);
     private AddOn IMU =  new AddOn("IMU 9-Axis Module", 18);
-    private ArrayList<AddOn> studentAddOn;
+    private ArrayList<AddOn> studentAddOn = new ArrayList<>();
 
     private Pickup lab = new Pickup("Main Engineering Lab Pickup", 0);
     private Pickup locker = new Pickup("Express Campus Locker", 5);
     private Pickup Courier = new Pickup("Overnight Courier", 15);
     private Pickup studentPickup;
+
+    private Order studOrder;
 
     private Student student;
     private ArrayList<Image> icons = new ArrayList<>();
@@ -47,6 +49,7 @@ public class MyFrame extends JFrame implements ActionListener{
     private JRadioButton choiceRaspberry;
     private JRadioButton choiceSTM32;
     private ButtonGroup choiceBase;
+    private Object previousBase = null;
 
     private JPanel choiceBox;
     private JLabel guide2;
@@ -54,6 +57,17 @@ public class MyFrame extends JFrame implements ActionListener{
     private JCheckBox choiceOLED;
     private JCheckBox choiceIMU;
 
+    private JPanel choiceCombo;
+    private JLabel guide3;
+    private Pickup[] pickups = {lab, locker, Courier};
+    private JComboBox<Pickup> choicePickup;
+    private Object previousCombo = null;
+
+    private JPanel totalPanel;
+    private double total = 0.0;
+    private JLabel totalText;
+    private JButton confirm;
+    private JButton delete;
     MyFrame(){
 
         gear = new ImageIcon(getClass().getResource("/assets/gear.png"));
@@ -115,6 +129,13 @@ public class MyFrame extends JFrame implements ActionListener{
 
         guide2 = new JLabel("Choose one or multiple");
         guide2.setFont(new Font("Arial", Font.BOLD, 20));
+
+        guide3 = new JLabel("Choose ONE Pickup option!");
+        guide3.setFont(new Font("Arial", Font.BOLD, 20));
+
+        totalText = new JLabel(("<html>Total price: <font color = '#1a652a'>$" + total + "</font></html>"));
+        totalText.setBounds(55, -5, 270, 70);
+        totalText.setFont(new Font("Arial", Font.BOLD, 26));
 
         choiceESP32 = new JRadioButton();
         choiceESP32.setText(ESP32.toString());
@@ -189,10 +210,53 @@ public class MyFrame extends JFrame implements ActionListener{
         choiceBox.add(choiceIMU);
         setPanelDisabled(choiceBox);
 
+        choicePickup = new JComboBox<>(pickups);
+        choicePickup.setFont(new Font("Arial", Font.BOLD, 20));
+        choicePickup.setFocusable(false);
+        choicePickup.addActionListener(this);
+        studentPickup = pickups[0];
+
+        choiceCombo = new JPanel();
+        choiceCombo.setBounds(5, 660, 350, 140);
+        choiceCombo.setBackground(Color.lightGray);
+        choiceCombo.setLayout(new GridLayout(2,1));
+        choiceCombo.add(guide3);
+        choiceCombo.add(choicePickup);
+        setPanelDisabled(choiceCombo);
+
+        confirm = new JButton("Confirm");
+        confirm.setFocusable(false);
+        confirm.setBounds(0, 60, 350, 42);
+        confirm.addActionListener(this);
+
+        delete = new JButton("Delete Form");
+        delete.setFocusable(false);
+        delete.setBounds(0, 97, 350, 43);
+        delete.addActionListener(this);
+        
+
+
+
+
+
+
+        totalPanel = new JPanel();
+        totalPanel.setBounds(5, 805, 350, 140);
+        totalPanel.setBackground(Color.lightGray);
+        totalPanel.setLayout(null);
+        totalPanel.add(totalText);
+        totalPanel.add(confirm);
+        totalPanel.add(delete);
+        setPanelDisabled(totalPanel);
+
+
+
         this.add(signIn);
         this.add(error);
         this.add(choiceRadio);
         this.add(choiceBox);
+        this.add(choiceCombo);
+        this.add(totalPanel);
         this.setVisible(true);   
     }
 
@@ -210,6 +274,9 @@ public class MyFrame extends JFrame implements ActionListener{
                 error.setVisible(false);
                 setPanelEnabled(choiceRadio);
                 setPanelEnabled(choiceBox);
+                setPanelEnabled(choiceCombo);
+                setPanelEnabled(totalPanel);
+                delete.setEnabled(false);
             }
             catch(IllegalArgumentException s){
                 error.setVisible(true);
@@ -225,48 +292,81 @@ public class MyFrame extends JFrame implements ActionListener{
             submit.setEnabled(true);
             signIn.setBackground(Color.lightGray);
             reset.setEnabled(false);
+            choiceBase.clearSelection();
+            choiceLiDAR.setSelected(false);
+            choiceOLED.setSelected(false);
+            choiceIMU.setSelected(false);
             setPanelDisabled(choiceRadio);
             setPanelDisabled(choiceBox);
+            setPanelDisabled(choiceCombo);
+            setPanelDisabled(totalPanel);
             studentBase = null;
-            studentAddOn = null;
-            studentPickup = null;
+            studentAddOn.clear();
+            studentPickup = pickups[0];
         }
 
         if(e.getSource() == choiceESP32){
-            studentBase = ESP32;
+            updateRadio(ESP32);
         }
         else if(e.getSource() == choiceRaspberry){
-            studentBase = Raspberry;
+            updateRadio(Raspberry);
         }
+
         else if(e.getSource() == choiceSTM32){
-            studentBase = STM32;
+            updateRadio(STM32);
         }
 
         if(e.getSource() == choiceLiDAR){
             if(choiceLiDAR.isSelected()){
                 studentAddOn.add(LiDAR);
+                total += LiDAR.getPrice();
+                updateTotalText();
             }
             else{
                 studentAddOn.remove(LiDAR);
+                total -= LiDAR.getPrice();
+                updateTotalText();
             }
         }
         else if(e.getSource() == choiceOLED){
-            if(choiceLiDAR.isSelected()){
+            if(choiceOLED.isSelected()){
                 studentAddOn.add(OLED);
+                total += OLED.getPrice();
+                updateTotalText();
             }
             else{
                 studentAddOn.remove(OLED);
+                total -= OLED.getPrice();
+                updateTotalText();
             }
         }
         else if(e.getSource() == choiceIMU){
-            if(choiceLiDAR.isSelected()){
+            if(choiceIMU.isSelected()){
                 studentAddOn.add(IMU);
+                total += IMU.getPrice();
+                updateTotalText();
             }
             else{
                 studentAddOn.remove(IMU);
+                total -= IMU.getPrice();
+                updateTotalText();
             }
         }
+
+        if(e.getSource() == choicePickup){
+            studentPickup = (Pickup)choicePickup.getSelectedItem();
+            if(previousCombo == null || !previousCombo.equals(studentPickup)){
+                if(previousCombo != null){
+                    total -= ((Pickup) previousCombo).getPrice();
+                }
+                total += ((Pickup) studentPickup).getPrice();
+                updateTotalText();
+                previousCombo = studentPickup;
+            }
+        }
+        
     }
+
     
     public void setPanelEnabled(JPanel panel){
         for(Component comp : panel.getComponents()){
@@ -278,5 +378,20 @@ public class MyFrame extends JFrame implements ActionListener{
         for(Component comp : panel.getComponents()){
             comp.setEnabled(false);
         }
+    }
+
+    public void updateTotalText(){
+        totalText.setText(("<html>Total price: <font color = '#1a652a'>$" + total + "</font></html>"));
+    }
+    public void updateRadio(Base base){
+        studentBase = base;
+        if(previousBase == null || !previousBase.equals(studentBase)){
+                if(previousBase != null){
+                    total -= ((Base) previousBase).getPrice();
+                }
+                total += ((Base) studentBase).getPrice();
+                updateTotalText();
+                previousBase = studentBase;
+            }
     }
 }

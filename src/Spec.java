@@ -1,6 +1,6 @@
 public abstract class Spec {
-    String name;
-    double price;
+    private String name;
+    private double price;
 
     Spec(String name, double price){
         setName(name);
