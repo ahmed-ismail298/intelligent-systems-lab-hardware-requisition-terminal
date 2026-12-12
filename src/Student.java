@@ -53,4 +53,8 @@ public class Student {
         this.id = 0;
         this.name = null;
     }
+
+    void clearOrder(){
+        this.order = null;
+    }
 }

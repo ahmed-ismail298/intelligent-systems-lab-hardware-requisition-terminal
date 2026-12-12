@@ -25,6 +25,6 @@ public abstract class Spec {
 
     @Override
     public String toString(){
-        return this.getName() + " $" + getPrice();
+        return this.getName() + "\u00A0$" + getPrice();
     }
 }

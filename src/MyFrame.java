@@ -20,8 +20,6 @@ public class MyFrame extends JFrame implements ActionListener{
     private Pickup Courier = new Pickup("Overnight Courier", 15);
     private Pickup studentPickup;
 
-    private Order studOrder;
-
     private Student student;
     private ArrayList<Image> icons = new ArrayList<>();
     private ImageIcon gear ;
@@ -68,6 +66,11 @@ public class MyFrame extends JFrame implements ActionListener{
     private JLabel totalText;
     private JButton confirm;
     private JButton delete;
+
+    private JPanel receipt;
+    private String receiptText;
+    private JTextArea receiptArea;
+
     MyFrame(){
 
         gear = new ImageIcon(getClass().getResource("/assets/gear.png"));
@@ -76,7 +79,7 @@ public class MyFrame extends JFrame implements ActionListener{
         icons.add(gear.getImage().getScaledInstance(64, 64, Image.SCALE_SMOOTH));
 
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);    
-        this.setSize(1000,1000);    
+        this.setSize(1000,990);    
         this.setResizable(false);
         this.getContentPane().setBackground(new Color(0x2E3E64));
         this.setLayout(null);
@@ -243,7 +246,21 @@ public class MyFrame extends JFrame implements ActionListener{
         totalPanel.add(delete);
         setPanelDisabled(totalPanel);
 
-
+        
+        receiptArea = new JTextArea(receiptText);
+        receiptArea.setEditable(false);
+        receiptArea.setOpaque(false);
+        receiptArea.setFont(new Font("Monospaced", Font.BOLD, 29));
+        receiptArea.setLineWrap(true);
+        receiptArea.setWrapStyleWord(true);
+        receiptArea.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        
+        receipt = new JPanel();
+        receipt.setBounds(360, 5, 620, 940);
+        receipt.setLayout(new BorderLayout());
+        receipt.setBackground(new Color(0xDFC27D));
+        receipt.add(receiptArea, BorderLayout.CENTER);
+        receipt.setVisible(false);
 
         this.add(signIn);
         this.add(error);
@@ -251,6 +268,7 @@ public class MyFrame extends JFrame implements ActionListener{
         this.add(choiceBox);
         this.add(choiceCombo);
         this.add(totalPanel);
+        this.add(receipt);
         this.setVisible(true);   
     }
 
@@ -290,6 +308,7 @@ public class MyFrame extends JFrame implements ActionListener{
             choiceLiDAR.setSelected(false);
             choiceOLED.setSelected(false);
             choiceIMU.setSelected(false);
+            choicePickup.setSelectedIndex(0);
             setPanelDisabled(choiceRadio);
             setPanelDisabled(choiceBox);
             setPanelDisabled(choiceCombo);
@@ -297,6 +316,12 @@ public class MyFrame extends JFrame implements ActionListener{
             studentBase = null;
             studentAddOn.clear();
             studentPickup = pickups[0];
+            student.clearOrder();
+            previousBase = null;
+            previousCombo = null;
+            total = 0.0;
+            updateTotalText();
+            receipt.setVisible(false);
         }
 
         if(e.getSource() == choiceESP32){
@@ -359,6 +384,69 @@ public class MyFrame extends JFrame implements ActionListener{
             }
         }
         
+        if(e.getSource() == confirm){
+            if(studentBase == null){
+                JOptionPane.showMessageDialog(null, "You must choose a Base Kit!", "ERROR",JOptionPane.ERROR_MESSAGE);
+            }
+            else{
+                student.setOrder(studentBase, studentAddOn, studentPickup);
+                setPanelDisabled(choiceRadio);
+                setPanelDisabled(choiceBox);
+                setPanelDisabled(choiceCombo);
+                confirm.setEnabled(false);
+                delete.setEnabled(true);
+                receipt.setVisible(true);
+                receiptText = """
+                    Student Name:
+                        %s
+                    University Id:
+                        %d
+                ==============================
+                        Your Purchase:
+                ==============================
+                    Base Kit:
+                        %s
+                    Add-Ons:
+                        %s
+                    PickUp Option:
+                        %s
+
+                ==============================
+                    Total: $%.1f 
+                
+                """.formatted(student.getName(),
+                            student.getId(),
+                            student.getOrder().getBase().toString(),
+                            student.getOrder().showAddOns(student.getOrder().getAddOns()),
+                            student.getOrder().getPickup().toString(),
+                            total);
+                receiptArea.setText(receiptText);
+            }
+        }
+        else if(e.getSource() == delete){
+            int answer = JOptionPane.showConfirmDialog(null, "Are you sure you want to delete your purchase form?", "Confirmation",JOptionPane.YES_NO_OPTION);
+            if(answer == 0){
+                studentBase = null;
+                studentAddOn.clear();
+                studentPickup = pickups[0];
+                student.clearOrder();
+                setPanelEnabled(choiceRadio);
+                setPanelEnabled(choiceBox);
+                setPanelEnabled(choiceCombo);
+                confirm.setEnabled(true);
+                delete.setEnabled(false);
+                choiceBase.clearSelection();
+                choiceLiDAR.setSelected(false);
+                choiceOLED.setSelected(false);
+                choiceIMU.setSelected(false);
+                choicePickup.setSelectedIndex(0);
+                previousBase = null;
+                previousCombo = null;
+                total = 0.0;
+                updateTotalText();
+                receipt.setVisible(false);
+            }
+        }
     }
 
     
