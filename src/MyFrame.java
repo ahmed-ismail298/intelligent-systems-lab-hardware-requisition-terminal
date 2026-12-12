@@ -234,12 +234,6 @@ public class MyFrame extends JFrame implements ActionListener{
         delete.setBounds(0, 97, 350, 43);
         delete.addActionListener(this);
         
-
-
-
-
-
-
         totalPanel = new JPanel();
         totalPanel.setBounds(5, 805, 350, 140);
         totalPanel.setBackground(Color.lightGray);
