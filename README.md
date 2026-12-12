@@ -1,18 +1,37 @@
-## Getting Started
+# Intelligent Systems Lab Hardware Requisition Terminal
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+A Java desktop app for requesting hardware kits for the Intelligent Systems Lab. A student signs in with their name and university ID, chooses a kit, add-ons, and a pickup option, and gets a receipt with the total.
 
-## Folder Structure
+![Order screen](screenshot.png)
 
-The workspace contains two folders by default, where:
+## Features
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+- Sign in with a name and 7-digit university ID. Duplicate IDs are rejected with an error message.
+- Choose one base kit: ESP32 IoT Kit ($35), Raspberry Pi 5 Edge Kit ($85), or STM32 Robotics Kit ($60)
+- Choose any add-ons: LiDAR Sensor ($45), OLED Display Pack ($12), or IMU 9-Axis Module ($18)
+- Choose one pickup option: Main Engineering Lab Pickup (free), Express Campus Locker ($5), or Overnight Courier ($15)
+- The total updates as selections change
+- Confirm to see a receipt, delete the form to start over, or reset the profile
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+## Design
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+- `Spec` is an abstract base class with a name and price, extended by `Base`, `AddOn`, and `Pickup`
+- `Order` holds one student's kit, add-ons, and pickup
+- `Student` validates the name and ID and keeps track of the order
+- `MyFrame` builds the Swing window and handles user actions
 
-## Dependency Management
+## Limitations
 
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+Data is stored in memory only. Student IDs and orders are lost when the program closes.
+
+## How to run
+
+**Windows:** Download `LabRequisition-V1.2-Windows.zip` from the Releases page, extract it, and run `LabRequisition.exe`.
+
+**From source:**
+
+1. Compile: `javac -d bin src/*.java`
+2. Copy the `assets` folder into `bin`
+3. Run: `java -cp bin App`
+
+Requires JDK 15 or newer.
