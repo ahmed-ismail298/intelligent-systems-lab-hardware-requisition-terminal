@@ -316,7 +316,6 @@ public class MyFrame extends JFrame implements ActionListener{
             studentBase = null;
             studentAddOn.clear();
             studentPickup = pickups[0];
-            student.clearOrder();
             previousBase = null;
             previousCombo = null;
             total = 0.0;

@@ -52,6 +52,7 @@ public class Student {
         ids.remove(Integer.valueOf(this.id));
         this.id = 0;
         this.name = null;
+        this.order = null;
     }
 
     void clearOrder(){
